@@ -1,0 +1,26 @@
+[
+  {
+    "expression": "1.25 - 2",
+    "result": "-0.75",
+    "timestamp": 1764347103176,
+    "formattedTime": "2025-11-29 00:25:03"
+  },
+  {
+    "expression": "1.2 + 1",
+    "result": "2.2",
+    "timestamp": 1764347096644,
+    "formattedTime": "2025-11-29 00:24:56"
+  },
+  {
+    "expression": "5.0 + 5",
+    "result": "10",
+    "timestamp": 1764347076273,
+    "formattedTime": "2025-11-29 00:24:36"
+  },
+  {
+    "expression": "9.0 % 3",
+    "result": "0",
+    "timestamp": 1764346999623,
+    "formattedTime": "2025-11-29 00:23:19"
+  }
+]
