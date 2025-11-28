@@ -3,13 +3,18 @@ package com.houarizegai.calculator.ui;
 import com.houarizegai.calculator.theme.properties.Theme;
 import com.houarizegai.calculator.theme.ThemeLoader;
 
+import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
+import java.io.File;
 import java.util.Map;
 import java.util.regex.Pattern;
-import java.awt.Color;
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import static com.houarizegai.calculator.util.ColorUtil.hex2Color;
 
@@ -51,6 +56,7 @@ public class CalculatorUI {
     private JButton btnRoot;
     private JButton btnPower;
     private JButton btnLog;
+    private HistoryPanel historyPanel;
 
     private char selectedOperator = ' ';
     private boolean go = true; // For calculate with Opt != (=)
@@ -436,11 +442,19 @@ public class CalculatorUI {
                 return;
 
             if (go) {
+                String expression = String.format("%.10g %c %.10g", typedValue, selectedOperator, Double.parseDouble(inputScreen.getText()));
                 typedValue = calculate(typedValue, Double.parseDouble(inputScreen.getText()), selectedOperator);
+                String result;
                 if (Pattern.matches("[-]?[\\d]+[.][0]*", String.valueOf(typedValue))) {
-                    inputScreen.setText(String.valueOf((int) typedValue));
+                    result = String.valueOf((int) typedValue);
+                    inputScreen.setText(result);
                 } else {
-                    inputScreen.setText(String.valueOf(typedValue));
+                    result = String.valueOf(typedValue);
+                    inputScreen.setText(result);
+                }
+                // Add to history
+                if (selectedOperator != ' ' && selectedOperator != '=') {
+                    historyPanel.addRecord(new Record(expression, result));
                 }
                 selectedOperator = '=';
                 addToDisplay = false;
@@ -512,7 +526,6 @@ public class CalculatorUI {
         combo.setBounds(x, y, 140, 25);
         combo.setToolTipText(toolTip);
         combo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        window.add(combo);
 
         return combo;
     }
@@ -523,9 +536,43 @@ public class CalculatorUI {
         btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
 
         return btn;
+    }
+
+    private void initMenuBar() {
+        JMenuBar menuBar = new JMenuBar();
+
+        // File menu
+        JMenu fileMenu = new JMenu("File");
+
+        // Export History menu item
+        JMenuItem exportHistoryItem = new JMenuItem("Export History");
+        exportHistoryItem.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFileChooser fileChooser = new JFileChooser();
+                fileChooser.setDialogTitle("Export History to CSV");
+                fileChooser.setFileFilter(new FileNameExtensionFilter("CSV Files", "csv"));
+                fileChooser.setSelectedFile(new File("history.csv"));
+
+                int userSelection = fileChooser.showSaveDialog(window);
+                if (userSelection == JFileChooser.APPROVE_OPTION) {
+                    File fileToSave = fileChooser.getSelectedFile();
+                    // Ensure file has .csv extension
+                    String filePath = fileToSave.getAbsolutePath();
+                    if (!filePath.toLowerCase().endsWith(".csv")) {
+                        filePath += ".csv";
+                    }
+                    historyPanel.exportToCSV(filePath);
+                }
+            }
+        });
+
+        fileMenu.add(exportHistoryItem);
+        menuBar.add(fileMenu);
+
+        window.setJMenuBar(menuBar);
     }
 
     private void applyTheme(Theme theme) {
@@ -582,5 +629,20 @@ public class CalculatorUI {
         btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
         btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
         btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
+
+        // Apply theme to history panel
+        historyPanel.setBackground(hex2Color(theme.getApplicationBackground()));
+        for (Component component : historyPanel.getComponents()) {
+            if (component instanceof JLabel) {
+                JLabel label = (JLabel) component;
+                label.setForeground(hex2Color(theme.getTextColor()));
+            } else if (component instanceof JScrollPane) {
+                JScrollPane scrollPane = (JScrollPane) component;
+                scrollPane.getViewport().setBackground(hex2Color(theme.getApplicationBackground()));
+                JList<?> list = (JList<?>) scrollPane.getViewport().getView();
+                list.setForeground(hex2Color(theme.getTextColor()));
+                list.setBackground(hex2Color(theme.getApplicationBackground()));
+            }
+        }
     }
 }
