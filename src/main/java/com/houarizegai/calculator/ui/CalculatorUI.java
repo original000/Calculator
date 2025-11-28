@@ -51,6 +51,11 @@ public class CalculatorUI {
     private JButton btnRoot;
     private JButton btnPower;
     private JButton btnLog;
+    private JButton btnGraph;
+    private JPanel panel;
+    private boolean graphPanelVisible = false;
+    private GraphPanel graphPanel;
+    private JSplitPane splitPane;
 
     private char selectedOperator = ' ';
     private boolean go = true; // For calculate with Opt != (=)
@@ -66,17 +71,31 @@ public class CalculatorUI {
         window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         window.setLocationRelativeTo(null);
 
+        // Create main panel
+        panel = new JPanel();
+        panel.setLayout(null);
+
+        // Create graph panel
+        graphPanel = new GraphPanel();
+        graphPanel.setVisible(false);
+
+        // Create split pane
+        splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, panel, graphPanel);
+        splitPane.setEnabled(false);
+
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
 
         initInputScreen(columns, rows);
         initButtons(columns, rows);
         initCalculatorTypeSelector();
-
         initThemeSelector();
+        initGraphButton(panel);
 
-        window.setLayout(null);
-        window.setResizable(false);
+        // Add split pane to window
+        window.add(splitPane);
+        window.setLayout(new BorderLayout());
+        window.setResizable(true);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
     }
@@ -133,13 +152,17 @@ public class CalculatorUI {
             String selectedItem = (String) event.getItem();
             switch (selectedItem) {
                 case "Standard":
-                    window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+                    if (!graphPanelVisible) {
+                        window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+                    }
                     btnRoot.setVisible(false);
                     btnPower.setVisible(false);
                     btnLog.setVisible(false);
                     break;
                 case "Scientific":
-                    window.setSize(WINDOW_WIDTH + 80, WINDOW_HEIGHT);
+                    if (!graphPanelVisible) {
+                        window.setSize(WINDOW_WIDTH + 80, WINDOW_HEIGHT);
+                    }
                     btnRoot.setVisible(true);
                     btnPower.setVisible(true);
                     btnLog.setVisible(true);
@@ -205,6 +228,7 @@ public class CalculatorUI {
                 selectedOperator = '/';
             }
         });
+        panel.add(btnDiv);
 
         btn7 = createButton("7", columns[0], rows[2]);
         btn7.addActionListener(event -> {
@@ -523,13 +547,41 @@ public class CalculatorUI {
         btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
 
         return btn;
     }
 
+    private void initGraphButton(JPanel panel) {
+        btnGraph = new JButton("Graph");
+        btnGraph.setBounds(320, 30, 80, 25);
+        btnGraph.setFont(new Font(FONT_NAME, Font.PLAIN, 14));
+        btnGraph.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnGraph.addActionListener(event -> {
+            graphPanelVisible = !graphPanelVisible;
+            graphPanel.setVisible(graphPanelVisible);
+
+            if (graphPanelVisible) {
+                // Show graph panel
+                window.setSize(1000, WINDOW_HEIGHT);
+                splitPane.setEnabled(true);
+                splitPane.setDividerLocation(400);
+            } else {
+                // Hide graph panel
+                String selectedCalculatorType = (String) comboCalculatorType.getSelectedItem();
+                if (selectedCalculatorType.equals("Standard")) {
+                    window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+                } else {
+                    window.setSize(WINDOW_WIDTH + 80, WINDOW_HEIGHT);
+                }
+                splitPane.setEnabled(false);
+            }
+        });
+        panel.add(btnGraph);
+    }
+
     private void applyTheme(Theme theme) {
         window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
+        panel.setBackground(hex2Color(theme.getApplicationBackground()));
 
         comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
         comboTheme.setForeground(hex2Color(theme.getTextColor()));
@@ -556,6 +608,7 @@ public class CalculatorUI {
         btnLog.setForeground(hex2Color(theme.getTextColor()));
         btnPower.setForeground(hex2Color(theme.getTextColor()));
         btnEqual.setForeground(hex2Color(theme.getBtnEqualTextColor()));
+        btnGraph.setForeground(hex2Color(theme.getTextColor()));
 
         comboCalculatorType.setBackground(hex2Color(theme.getApplicationBackground()));
         comboTheme.setBackground(hex2Color(theme.getApplicationBackground()));
@@ -582,5 +635,6 @@ public class CalculatorUI {
         btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
         btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
         btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
+        btnGraph.setBackground(hex2Color(theme.getOperatorBackground()));
     }
 }
