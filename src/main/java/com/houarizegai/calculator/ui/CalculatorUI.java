@@ -3,13 +3,15 @@ package com.houarizegai.calculator.ui;
 import com.houarizegai.calculator.theme.properties.Theme;
 import com.houarizegai.calculator.theme.ThemeLoader;
 
-import java.awt.Cursor;
-import java.awt.Font;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
+import java.io.File;
 import java.util.Map;
 import java.util.regex.Pattern;
-import java.awt.Color;
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 import static com.houarizegai.calculator.util.ColorUtil.hex2Color;
 
@@ -58,27 +60,77 @@ public class CalculatorUI {
     private double typedValue = 0;
 
     private final Map<String, Theme> themesMap;
+    private HistoryManager historyManager;
+    private HistoryPanel historyPanel;
+    private JSplitPane splitPane;
+    private JPanel mainPanel;
 
     public CalculatorUI() {
         themesMap = ThemeLoader.loadThemes();
 
         window = new JFrame(APPLICATION_TITLE);
-        window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        window.setSize(WINDOW_WIDTH + 200, WINDOW_HEIGHT);
         window.setLocationRelativeTo(null);
 
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
 
+        // Initialize main panel
+        mainPanel = new JPanel();
+        mainPanel.setLayout(null);
+
         initInputScreen(columns, rows);
         initButtons(columns, rows);
         initCalculatorTypeSelector();
-
+        initHistoryPanel();
         initThemeSelector();
+        initMenuBar();
 
-        window.setLayout(null);
-        window.setResizable(false);
+        // Create split pane
+        splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, mainPanel, historyPanel);
+        splitPane.setDividerLocation(WINDOW_WIDTH);
+        splitPane.setOneTouchExpandable(true);
+
+        window.setContentPane(splitPane);
+        window.setResizable(true);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
+    }
+
+    private void initHistoryPanel() {
+        historyManager = new HistoryManager();
+        historyPanel = new HistoryPanel(historyManager, inputScreen);
+    }
+
+    private void initMenuBar() {
+        JMenuBar menuBar = new JMenuBar();
+
+        // File menu
+        JMenu fileMenu = new JMenu("File");
+        JMenuItem exportItem = new JMenuItem("Export History");
+        exportItem.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFileChooser fileChooser = new JFileChooser();
+                fileChooser.setDialogTitle("Export History to CSV");
+                fileChooser.setFileFilter(new FileNameExtensionFilter("CSV Files", "csv"));
+                fileChooser.setSelectedFile(new File("history.csv"));
+
+                int userSelection = fileChooser.showSaveDialog(window);
+                if (userSelection == JFileChooser.APPROVE_OPTION) {
+                    File fileToSave = fileChooser.getSelectedFile();
+                    String filePath = fileToSave.getAbsolutePath();
+                    if (!filePath.toLowerCase().endsWith(".csv")) {
+                        filePath += ".csv";
+                    }
+                    historyPanel.exportToCSV(filePath);
+                }
+            }
+        });
+        fileMenu.add(exportItem);
+
+        menuBar.add(fileMenu);
+        window.setJMenuBar(menuBar);
     }
 
     public double calculate(double firstNumber, double secondNumber, char operator) {
@@ -121,7 +173,7 @@ public class CalculatorUI {
         inputScreen.setEditable(false);
         inputScreen.setBackground(Color.WHITE);
         inputScreen.setFont(new Font(FONT_NAME, Font.PLAIN, 33));
-        window.add(inputScreen);
+        mainPanel.add(inputScreen);
     }
 
     private void initCalculatorTypeSelector() {
@@ -436,14 +488,21 @@ public class CalculatorUI {
                 return;
 
             if (go) {
+                String expression = inputScreen.getText();
                 typedValue = calculate(typedValue, Double.parseDouble(inputScreen.getText()), selectedOperator);
-                if (Pattern.matches("[-]?[\\d]+[.][0]*", String.valueOf(typedValue))) {
-                    inputScreen.setText(String.valueOf((int) typedValue));
+                String result;
+                if (Pattern.matches("[-]?\\d+[.]0*", String.valueOf(typedValue))) {
+                    result = String.valueOf((int) typedValue);
                 } else {
-                    inputScreen.setText(String.valueOf(typedValue));
+                    result = String.valueOf(typedValue);
                 }
+                inputScreen.setText(result);
                 selectedOperator = '=';
                 addToDisplay = false;
+
+                // Add to history
+                historyManager.addRecord(expression, result);
+                historyPanel.refreshHistory();
             }
         });
         btnEqual.setSize(2 * BUTTON_WIDTH + 10, BUTTON_HEIGHT);
@@ -512,7 +571,7 @@ public class CalculatorUI {
         combo.setBounds(x, y, 140, 25);
         combo.setToolTipText(toolTip);
         combo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        window.add(combo);
+        mainPanel.add(combo);
 
         return combo;
     }
@@ -523,13 +582,15 @@ public class CalculatorUI {
         btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
+        mainPanel.add(btn);
 
         return btn;
     }
 
     private void applyTheme(Theme theme) {
         window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
+        mainPanel.setBackground(hex2Color(theme.getApplicationBackground()));
+        historyPanel.setBackground(hex2Color(theme.getApplicationBackground()));
 
         comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
         comboTheme.setForeground(hex2Color(theme.getTextColor()));
