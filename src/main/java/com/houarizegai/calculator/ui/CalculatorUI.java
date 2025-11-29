@@ -26,6 +26,7 @@ public class CalculatorUI {
     private static final int MARGIN_Y = 60;
 
     private final JFrame window;
+    private JTabbedPane tabbedPane;
     private JComboBox<String> comboCalculatorType;
     private JComboBox<String> comboTheme;
     private JTextField inputScreen;
@@ -51,6 +52,7 @@ public class CalculatorUI {
     private JButton btnRoot;
     private JButton btnPower;
     private JButton btnLog;
+    private FinancePanel financePanel;
 
     private char selectedOperator = ' ';
     private boolean go = true; // For calculate with Opt != (=)
@@ -63,22 +65,42 @@ public class CalculatorUI {
         themesMap = ThemeLoader.loadThemes();
 
         window = new JFrame(APPLICATION_TITLE);
-        window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        window.setSize(WINDOW_WIDTH + 200, WINDOW_HEIGHT + 100);
         window.setLocationRelativeTo(null);
 
-        int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
-        int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
-
-        initInputScreen(columns, rows);
-        initButtons(columns, rows);
+        initTabbedPane();
         initCalculatorTypeSelector();
-
         initThemeSelector();
 
-        window.setLayout(null);
-        window.setResizable(false);
+        window.setResizable(true);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // 将 setVisible(true) 移到所有组件初始化完成之后
         window.setVisible(true);
+        window.revalidate();
+        window.repaint();
+    }
+
+    private void initTabbedPane() {
+        tabbedPane = new JTabbedPane();
+        tabbedPane.setBounds(0, 60, WINDOW_WIDTH + 200, WINDOW_HEIGHT + 40);
+
+        // Calculator tab
+        JPanel calculatorPanel = new JPanel(null);
+        int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
+        int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
+        initInputScreen(calculatorPanel, columns, rows);
+        initButtons(calculatorPanel, columns, rows);
+        tabbedPane.addTab("Calculator", calculatorPanel);
+
+        // Finance tab
+        financePanel = new FinancePanel(this);
+        tabbedPane.addTab("Finance", financePanel);
+
+        window.add(tabbedPane);
+    }
+
+    public void setInputScreenText(String text) {
+        inputScreen.setText(text);
     }
 
     public double calculate(double firstNumber, double secondNumber, char operator) {
@@ -115,13 +137,13 @@ public class CalculatorUI {
         }
     }
 
-    private void initInputScreen(int[] columns, int[] rows) {
+    private void initInputScreen(JPanel panel, int[] columns, int[] rows) {
         inputScreen = new JTextField("0");
         inputScreen.setBounds(columns[0], rows[0], 350, 70);
         inputScreen.setEditable(false);
         inputScreen.setBackground(Color.WHITE);
         inputScreen.setFont(new Font(FONT_NAME, Font.PLAIN, 33));
-        window.add(inputScreen);
+        panel.add(inputScreen);
     }
 
     private void initCalculatorTypeSelector() {
@@ -148,15 +170,15 @@ public class CalculatorUI {
         });
     }
 
-    private void initButtons(int[] columns, int[] rows) {
-        btnC = createButton("C", columns[0], rows[1]);
+    private void initButtons(JPanel panel, int[] columns, int[] rows) {
+        btnC = createButton(panel, "C", columns[0], rows[1]);
         btnC.addActionListener(event -> {
             inputScreen.setText("0");
             selectedOperator = ' ';
             typedValue = 0;
         });
 
-        btnBack = createButton("<-", columns[1], rows[1]);
+        btnBack = createButton(panel, "<-", columns[1], rows[1]);
         btnBack.addActionListener(event -> {
             String str = inputScreen.getText();
             StringBuilder str2 = new StringBuilder();
@@ -170,7 +192,7 @@ public class CalculatorUI {
             }
         });
 
-        btnMod = createButton("%", columns[2], rows[1]);
+        btnMod = createButton(panel, "%", columns[2], rows[1]);
         btnMod.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()) || !go)
                 return;
@@ -186,7 +208,7 @@ public class CalculatorUI {
             addToDisplay = false;
         });
 
-        btnDiv = createButton("/", columns[3], rows[1]);
+        btnDiv = createButton(panel, "/", columns[3], rows[1]);
         btnDiv.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -206,7 +228,7 @@ public class CalculatorUI {
             }
         });
 
-        btn7 = createButton("7", columns[0], rows[2]);
+        btn7 = createButton(panel, "7", columns[0], rows[2]);
         btn7.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -221,7 +243,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btn8 = createButton("8", columns[1], rows[2]);
+        btn8 = createButton(panel, "8", columns[1], rows[2]);
         btn8.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -236,7 +258,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btn9 = createButton("9", columns[2], rows[2]);
+        btn9 = createButton(panel, "9", columns[2], rows[2]);
         btn9.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -251,7 +273,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btnMul = createButton("*", columns[3], rows[2]);
+        btnMul = createButton(panel, "*", columns[3], rows[2]);
         btnMul.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -271,7 +293,7 @@ public class CalculatorUI {
             }
         });
 
-        btn4 = createButton("4", columns[0], rows[3]);
+        btn4 = createButton(panel, "4", columns[0], rows[3]);
         btn4.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -286,7 +308,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btn5 = createButton("5", columns[1], rows[3]);
+        btn5 = createButton(panel, "5", columns[1], rows[3]);
         btn5.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -301,7 +323,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btn6 = createButton("6", columns[2], rows[3]);
+        btn6 = createButton(panel, "6", columns[2], rows[3]);
         btn6.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -316,7 +338,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btnSub = createButton("-", columns[3], rows[3]);
+        btnSub = createButton(panel, "-", columns[3], rows[3]);
         btnSub.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -337,7 +359,7 @@ public class CalculatorUI {
             }
         });
 
-        btn1 = createButton("1", columns[0], rows[4]);
+        btn1 = createButton(panel, "1", columns[0], rows[4]);
         btn1.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -352,7 +374,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btn2 = createButton("2", columns[1], rows[4]);
+        btn2 = createButton(panel, "2", columns[1], rows[4]);
         btn2.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -367,7 +389,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btn3 = createButton("3", columns[2], rows[4]);
+        btn3 = createButton(panel, "3", columns[2], rows[4]);
         btn3.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -382,7 +404,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btnAdd = createButton("+", columns[3], rows[4]);
+        btnAdd = createButton(panel, "+", columns[3], rows[4]);
         btnAdd.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -402,7 +424,7 @@ public class CalculatorUI {
             }
         });
 
-        btnPoint = createButton(".", columns[0], rows[5]);
+        btnPoint = createButton(panel, ".", columns[0], rows[5]);
         btnPoint.addActionListener(event -> {
             if (addToDisplay) {
                 if (!inputScreen.getText().contains(".")) {
@@ -415,7 +437,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btn0 = createButton("0", columns[1], rows[5]);
+        btn0 = createButton(panel, "0", columns[1], rows[5]);
         btn0.addActionListener(event -> {
             if (addToDisplay) {
                 if (Pattern.matches("[0]*", inputScreen.getText())) {
@@ -430,7 +452,7 @@ public class CalculatorUI {
             go = true;
         });
 
-        btnEqual = createButton("=", columns[2], rows[5]);
+        btnEqual = createButton(panel, "=", columns[2], rows[5]);
         btnEqual.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -448,7 +470,7 @@ public class CalculatorUI {
         });
         btnEqual.setSize(2 * BUTTON_WIDTH + 10, BUTTON_HEIGHT);
 
-        btnRoot = createButton("√", columns[4], rows[1]);
+        btnRoot = createButton(panel, "√", columns[4], rows[1]);
         btnRoot.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -466,7 +488,7 @@ public class CalculatorUI {
         });
         btnRoot.setVisible(false);
 
-        btnPower = createButton("pow", columns[4], rows[2]);
+        btnPower = createButton(panel, "pow", columns[4], rows[2]);
         btnPower.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -488,7 +510,7 @@ public class CalculatorUI {
         btnPower.setFont(new Font("Comic Sans MS", Font.PLAIN, 24));
         btnPower.setVisible(false);
 
-        btnLog = createButton("ln", columns[4], rows[3]);
+        btnLog = createButton(panel, "ln", columns[4], rows[3]);
         btnLog.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -517,19 +539,21 @@ public class CalculatorUI {
         return combo;
     }
 
-    private JButton createButton(String label, int x, int y) {
+    private JButton createButton(JPanel panel, String label, int x, int y) {
         JButton btn = new JButton(label);
         btn.setBounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
         btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
+        panel.add(btn);
 
         return btn;
     }
 
     private void applyTheme(Theme theme) {
         window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
+        tabbedPane.setBackground(hex2Color(theme.getApplicationBackground()));
+        tabbedPane.setForeground(hex2Color(theme.getTextColor()));
 
         comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
         comboTheme.setForeground(hex2Color(theme.getTextColor()));
@@ -582,5 +606,9 @@ public class CalculatorUI {
         btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
         btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
         btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
+
+        if (financePanel != null) {
+            financePanel.applyTheme(theme);
+        }
     }
 }
