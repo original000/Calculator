@@ -17,4 +17,10 @@ public class ColorUtil {
                         Integer.valueOf(colorHex.substring(4, 6), 16)))
                 .orElse(null);
     }
+
+    public static String color2Hex(Color color) {
+        return Optional.ofNullable(color)
+                .map(c -> String.format("%02x%02x%02x", c.getRed(), c.getGreen(), c.getBlue()))
+                .orElse(null);
+    }
 }
