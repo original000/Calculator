@@ -9,6 +9,8 @@ public class Theme {
     private String operatorBackground;
     private String numbersBackground;
     private String btnEqualBackground;
+    private String gridColor;
+    private String axisColor;
 
     public String getName() {
         return name;
@@ -64,5 +66,21 @@ public class Theme {
 
     public void setBtnEqualBackground(String btnEqualBackground) {
         this.btnEqualBackground = btnEqualBackground;
+    }
+
+    public String getGridColor() {
+        return gridColor;
+    }
+
+    public void setGridColor(String gridColor) {
+        this.gridColor = gridColor;
+    }
+
+    public String getAxisColor() {
+        return axisColor;
+    }
+
+    public void setAxisColor(String axisColor) {
+        this.axisColor = axisColor;
     }
 }
