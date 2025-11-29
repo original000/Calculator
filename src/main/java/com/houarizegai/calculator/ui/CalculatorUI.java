@@ -18,14 +18,17 @@ public class CalculatorUI {
     private static final String FONT_NAME = "Comic Sans MS";
     private static final String DOUBLE_OR_NUMBER_REGEX = "([-]?\\d+[.]\\d*)|(\\d+)|(-\\d+)";
     private static final String APPLICATION_TITLE = "Calculator";
-    private static final int WINDOW_WIDTH = 410;
-    private static final int WINDOW_HEIGHT = 600;
+    private static final int WINDOW_WIDTH = 800;
+    private static final int WINDOW_HEIGHT = 900;
     private static final int BUTTON_WIDTH = 80;
     private static final int BUTTON_HEIGHT = 70;
     private static final int MARGIN_X = 20;
     private static final int MARGIN_Y = 60;
 
     private final JFrame window;
+    private JTabbedPane tabbedPane;
+    private JPanel calculatorPanel;
+    private DateAndTimeUI dateTimePanel;
     private JComboBox<String> comboCalculatorType;
     private JComboBox<String> comboTheme;
     private JTextField inputScreen;
@@ -66,6 +69,15 @@ public class CalculatorUI {
         window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         window.setLocationRelativeTo(null);
 
+        // Create tabbed pane
+        tabbedPane = new JTabbedPane();
+        tabbedPane.setBounds(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+        // Create calculator panel
+        calculatorPanel = new JPanel();
+        calculatorPanel.setLayout(null);
+        calculatorPanel.setBackground(Color.WHITE);
+
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
 
@@ -73,10 +85,17 @@ public class CalculatorUI {
         initButtons(columns, rows);
         initCalculatorTypeSelector();
 
-        initThemeSelector();
+        // Create date and time panel
+        dateTimePanel = new DateAndTimeUI(themesMap.entrySet().iterator().next().getValue());
 
-        window.setLayout(null);
-        window.setResizable(false);
+        // Add panels to tabbed pane
+        tabbedPane.addTab("Calculator", calculatorPanel);
+        tabbedPane.addTab("Date & Time", dateTimePanel);
+
+        window.add(tabbedPane);
+
+        initThemeSelector();
+        window.setResizable(true);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
     }
@@ -121,7 +140,7 @@ public class CalculatorUI {
         inputScreen.setEditable(false);
         inputScreen.setBackground(Color.WHITE);
         inputScreen.setFont(new Font(FONT_NAME, Font.PLAIN, 33));
-        window.add(inputScreen);
+        calculatorPanel.add(inputScreen);
     }
 
     private void initCalculatorTypeSelector() {
@@ -145,6 +164,7 @@ public class CalculatorUI {
                     btnLog.setVisible(true);
                     break;
             }
+            tabbedPane.setBounds(0, 0, window.getWidth(), window.getHeight());
         });
     }
 
@@ -512,7 +532,7 @@ public class CalculatorUI {
         combo.setBounds(x, y, 140, 25);
         combo.setToolTipText(toolTip);
         combo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        window.add(combo);
+        calculatorPanel.add(combo);
 
         return combo;
     }
@@ -523,13 +543,14 @@ public class CalculatorUI {
         btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
+        calculatorPanel.add(btn);
 
         return btn;
     }
 
     private void applyTheme(Theme theme) {
         window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
+        calculatorPanel.setBackground(hex2Color(theme.getApplicationBackground()));
 
         comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
         comboTheme.setForeground(hex2Color(theme.getTextColor()));
@@ -582,5 +603,8 @@ public class CalculatorUI {
         btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
         btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
         btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
+
+        // Apply theme to date and time panel
+        dateTimePanel.applyTheme(theme);
     }
 }
