@@ -1,13 +1,7 @@
 package com.houarizegai.calculator.theme;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.houarizegai.calculator.theme.properties.Theme;
-import com.houarizegai.calculator.theme.properties.ThemeList;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 public class ThemeLoader {
@@ -17,13 +11,30 @@ public class ThemeLoader {
     }
 
     public static Map<String, Theme> loadThemes() {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        mapper.findAndRegisterModules();
-        try {
-            ThemeList themeList = mapper.readValue(new File("src/main/resources/application.yaml"), ThemeList.class);
-            return themeList.getThemesAsMap();
-        } catch (IOException e) {
-            return Collections.emptyMap();
-        }
+        Map<String, Theme> themes = new HashMap<>();
+        
+        // Default theme
+        Theme defaultTheme = new Theme();
+        defaultTheme.setName("Default");
+        defaultTheme.setApplicationBackground("#ffffff");
+        defaultTheme.setTextColor("#000000");
+        defaultTheme.setBtnEqualTextColor("#ffffff");
+        defaultTheme.setOperatorBackground("#f0f0f0");
+        defaultTheme.setNumbersBackground("#f0f0f0");
+        defaultTheme.setBtnEqualBackground("#4285f4");
+        themes.put("Default", defaultTheme);
+        
+        // Dark theme
+        Theme darkTheme = new Theme();
+        darkTheme.setName("Dark");
+        darkTheme.setApplicationBackground("#303030");
+        darkTheme.setTextColor("#ffffff");
+        darkTheme.setBtnEqualTextColor("#ffffff");
+        darkTheme.setOperatorBackground("#404040");
+        darkTheme.setNumbersBackground("#404040");
+        darkTheme.setBtnEqualBackground("#4285f4");
+        themes.put("Dark", darkTheme);
+        
+        return themes;
     }
 }

@@ -11,10 +11,14 @@ public class ColorUtil {
 
     public static Color hex2Color(String colorHex) {
         return Optional.ofNullable(colorHex)
-                .map(hex -> new Color(
-                        Integer.valueOf(colorHex.substring(0, 2), 16),
-                        Integer.valueOf(colorHex.substring(2, 4), 16),
-                        Integer.valueOf(colorHex.substring(4, 6), 16)))
+                .map(hex -> {
+                    // Remove # prefix if present
+                    String cleanHex = hex.startsWith("#") ? hex.substring(1) : hex;
+                    return new Color(
+                            Integer.valueOf(cleanHex.substring(0, 2), 16),
+                            Integer.valueOf(cleanHex.substring(2, 4), 16),
+                            Integer.valueOf(cleanHex.substring(4, 6), 16));
+                })
                 .orElse(null);
     }
 }
