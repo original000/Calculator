@@ -1,15 +1,22 @@
 package com.houarizegai.calculator.ui;
 
+import com.houarizegai.calculator.converter.UnitConverterDrawer;
 import com.houarizegai.calculator.theme.properties.Theme;
 import com.houarizegai.calculator.theme.ThemeLoader;
 
 import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.event.ItemEvent;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.awt.Color;
+import java.awt.Dimension;
 import javax.swing.*;
+import javax.swing.border.Border;
+import javax.swing.plaf.basic.BasicSplitPaneDivider;
+import javax.swing.plaf.basic.BasicSplitPaneUI;
 
 import static com.houarizegai.calculator.util.ColorUtil.hex2Color;
 
@@ -18,14 +25,19 @@ public class CalculatorUI {
     private static final String FONT_NAME = "Comic Sans MS";
     private static final String DOUBLE_OR_NUMBER_REGEX = "([-]?\\d+[.]\\d*)|(\\d+)|(-\\d+)";
     private static final String APPLICATION_TITLE = "Calculator";
-    private static final int WINDOW_WIDTH = 410;
-    private static final int WINDOW_HEIGHT = 600;
-    private static final int BUTTON_WIDTH = 80;
-    private static final int BUTTON_HEIGHT = 70;
-    private static final int MARGIN_X = 20;
-    private static final int MARGIN_Y = 60;
+    private static final int WINDOW_WIDTH = 500;
+    private static final int WINDOW_HEIGHT = 700;
+    private static final int DRAWER_WIDTH = 350;
+    private static final int BUTTON_WIDTH = 90;
+    private static final int BUTTON_HEIGHT = 80;
+    private static final int MARGIN_X = 25;
+    private static final int MARGIN_Y = 70;
+    private static final int ANIMATION_DURATION = 300; // 动画持续时间（毫秒）
 
     private final JFrame window;
+    private JSplitPane splitPane;
+    private JPanel calculatorPanel;
+    private JButton btnUnits;
     private JComboBox<String> comboCalculatorType;
     private JComboBox<String> comboTheme;
     private JTextField inputScreen;
@@ -51,6 +63,8 @@ public class CalculatorUI {
     private JButton btnRoot;
     private JButton btnPower;
     private JButton btnLog;
+    private UnitConverterDrawer unitConverterDrawer;
+    private boolean isDrawerOpen = false;
 
     private char selectedOperator = ' ';
     private boolean go = true; // For calculate with Opt != (=)
@@ -63,22 +77,123 @@ public class CalculatorUI {
         themesMap = ThemeLoader.loadThemes();
 
         window = new JFrame(APPLICATION_TITLE);
-        window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
-        window.setLocationRelativeTo(null);
+        
+        // 创建计算器主面板
+        calculatorPanel = new JPanel(null);
+        calculatorPanel.setPreferredSize(new Dimension(WINDOW_WIDTH, WINDOW_HEIGHT));
 
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
 
+        initUnitsButton(columns, rows);
         initInputScreen(columns, rows);
         initButtons(columns, rows);
         initCalculatorTypeSelector();
-
         initThemeSelector();
-
-        window.setLayout(null);
+        
+        // 创建单位转换器抽屉
+        Theme initialTheme = themesMap.entrySet().iterator().hasNext() ? 
+                            themesMap.entrySet().iterator().next().getValue() : null;
+        unitConverterDrawer = new UnitConverterDrawer(initialTheme, this::receiveValueFromConverter);
+        
+        // 创建分割面板
+        splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, unitConverterDrawer, calculatorPanel);
+        splitPane.setOneTouchExpandable(false);
+        splitPane.setDividerSize(1);
+        splitPane.setEnabled(false); // 禁用直接拖动分隔线
+        
+        // 隐藏分隔线
+        splitPane.setUI(new BasicSplitPaneUI() {
+            @Override
+            public BasicSplitPaneDivider createDefaultDivider() {
+                return new BasicSplitPaneDivider(this) {
+                    @Override
+                    public void setBorder(Border b) {
+                        // 无边框
+                    }
+                };
+            }
+        });
+        
+        // 初始状态：抽屉关闭
+        splitPane.setDividerLocation(0);
+        
+        // 设置主窗口内容
+        window.setContentPane(splitPane);
+        window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        window.setLocationRelativeTo(null);
         window.setResizable(false);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
+    }
+    
+    // 从单位转换器接收值
+    private void receiveValueFromConverter(String value) {
+        inputScreen.setText(value);
+        addToDisplay = false;
+        go = true;
+    }
+    
+    // 初始化Units按钮
+    private void initUnitsButton(int[] columns, int[] rows) {
+        btnUnits = new JButton("Units");
+        btnUnits.setBounds(columns[0] - 50, rows[0], 40, 70);
+        btnUnits.setFont(new Font(FONT_NAME, Font.PLAIN, 12));
+        btnUnits.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnUnits.setFocusable(false);
+        btnUnits.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                toggleDrawer();
+            }
+        });
+        calculatorPanel.add(btnUnits);
+    }
+    
+    // 切换抽屉显示状态
+    private void toggleDrawer() {
+        if (isDrawerOpen) {
+            animateDrawer(0); // 关闭抽屉
+        } else {
+            animateDrawer(DRAWER_WIDTH); // 打开抽屉
+        }
+        isDrawerOpen = !isDrawerOpen;
+    }
+    
+    // 动画展开/收起抽屉
+    private void animateDrawer(int targetWidth) {
+        final int startWidth = splitPane.getDividerLocation();
+        final int delta = targetWidth - startWidth;
+        final int frames = 30;
+        final int delay = ANIMATION_DURATION / frames;
+        
+        Timer timer = new Timer(delay, null);
+        timer.addActionListener(new ActionListener() {
+            private int frame = 0;
+            
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                frame++;
+                double progress = frame / (double) frames;
+                
+                // 使用缓动函数使动画更自然
+                progress = easeOutCubic(progress);
+                
+                int newWidth = (int) (startWidth + delta * progress);
+                splitPane.setDividerLocation(newWidth);
+                
+                if (frame >= frames) {
+                    ((Timer) e.getSource()).stop();
+                    splitPane.setDividerLocation(targetWidth); // 确保最终位置准确
+                }
+            }
+        });
+        timer.start();
+    }
+    
+    // 缓动函数
+    private double easeOutCubic(double t) {
+        return 1 - Math.pow(1 - t, 3);
     }
 
     public double calculate(double firstNumber, double secondNumber, char operator) {
@@ -121,7 +236,7 @@ public class CalculatorUI {
         inputScreen.setEditable(false);
         inputScreen.setBackground(Color.WHITE);
         inputScreen.setFont(new Font(FONT_NAME, Font.PLAIN, 33));
-        window.add(inputScreen);
+        calculatorPanel.add(inputScreen);
     }
 
     private void initCalculatorTypeSelector() {
@@ -133,13 +248,13 @@ public class CalculatorUI {
             String selectedItem = (String) event.getItem();
             switch (selectedItem) {
                 case "Standard":
-                    window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+                    window.setSize(isDrawerOpen ? WINDOW_WIDTH + DRAWER_WIDTH : WINDOW_WIDTH, WINDOW_HEIGHT);
                     btnRoot.setVisible(false);
                     btnPower.setVisible(false);
                     btnLog.setVisible(false);
                     break;
                 case "Scientific":
-                    window.setSize(WINDOW_WIDTH + 80, WINDOW_HEIGHT);
+                    window.setSize(isDrawerOpen ? WINDOW_WIDTH + DRAWER_WIDTH + 80 : WINDOW_WIDTH + 80, WINDOW_HEIGHT);
                     btnRoot.setVisible(true);
                     btnPower.setVisible(true);
                     btnLog.setVisible(true);
@@ -448,7 +563,7 @@ public class CalculatorUI {
         });
         btnEqual.setSize(2 * BUTTON_WIDTH + 10, BUTTON_HEIGHT);
 
-        btnRoot = createButton("√", columns[4], rows[1]);
+        btnRoot = createButton("sqrt", columns[4], rows[1]);
         btnRoot.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -460,7 +575,7 @@ public class CalculatorUI {
                 } else {
                     inputScreen.setText(String.valueOf(typedValue));
                 }
-                selectedOperator = '√';
+                selectedOperator = 's'; // 使用's'表示平方根操作
                 addToDisplay = false;
             }
         });
@@ -485,7 +600,7 @@ public class CalculatorUI {
                 selectedOperator = '^';
             }
         });
-        btnPower.setFont(new Font("Comic Sans MS", Font.PLAIN, 24));
+        btnPower.setFont(new Font(FONT_NAME, Font.PLAIN, 24));
         btnPower.setVisible(false);
 
         btnLog = createButton("ln", columns[4], rows[3]);
@@ -512,7 +627,7 @@ public class CalculatorUI {
         combo.setBounds(x, y, 140, 25);
         combo.setToolTipText(toolTip);
         combo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        window.add(combo);
+        calculatorPanel.add(combo);
 
         return combo;
     }
@@ -520,20 +635,27 @@ public class CalculatorUI {
     private JButton createButton(String label, int x, int y) {
         JButton btn = new JButton(label);
         btn.setBounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
-        btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
+        btn.setFont(new Font(FONT_NAME, Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
+        calculatorPanel.add(btn);
 
         return btn;
     }
 
     private void applyTheme(Theme theme) {
-        window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
+        calculatorPanel.setBackground(hex2Color(theme.getApplicationBackground()));
+        
+        // 应用主题到单位转换器抽屉
+        if (unitConverterDrawer != null) {
+            unitConverterDrawer.applyTheme(theme);
+        }
 
+        // 应用主题到所有组件
         comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
         comboTheme.setForeground(hex2Color(theme.getTextColor()));
         inputScreen.setForeground(hex2Color(theme.getTextColor()));
+        btnUnits.setForeground(hex2Color(theme.getTextColor()));
         btn0.setForeground(hex2Color(theme.getTextColor()));
         btn1.setForeground(hex2Color(theme.getTextColor()));
         btn2.setForeground(hex2Color(theme.getTextColor()));
@@ -560,6 +682,7 @@ public class CalculatorUI {
         comboCalculatorType.setBackground(hex2Color(theme.getApplicationBackground()));
         comboTheme.setBackground(hex2Color(theme.getApplicationBackground()));
         inputScreen.setBackground(hex2Color(theme.getApplicationBackground()));
+        btnUnits.setBackground(hex2Color(theme.getOperatorBackground()));
         btn0.setBackground(hex2Color(theme.getNumbersBackground()));
         btn1.setBackground(hex2Color(theme.getNumbersBackground()));
         btn2.setBackground(hex2Color(theme.getNumbersBackground()));
