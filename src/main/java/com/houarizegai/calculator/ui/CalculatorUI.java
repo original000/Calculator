@@ -9,6 +9,7 @@ import java.awt.event.ItemEvent;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.awt.Color;
+import java.awt.BorderLayout;
 import javax.swing.*;
 
 import static com.houarizegai.calculator.util.ColorUtil.hex2Color;
@@ -18,7 +19,7 @@ public class CalculatorUI {
     private static final String FONT_NAME = "Comic Sans MS";
     private static final String DOUBLE_OR_NUMBER_REGEX = "([-]?\\d+[.]\\d*)|(\\d+)|(-\\d+)";
     private static final String APPLICATION_TITLE = "Calculator";
-    private static final int WINDOW_WIDTH = 410;
+    private static final int WINDOW_WIDTH = 800;
     private static final int WINDOW_HEIGHT = 600;
     private static final int BUTTON_WIDTH = 80;
     private static final int BUTTON_HEIGHT = 70;
@@ -26,7 +27,7 @@ public class CalculatorUI {
     private static final int MARGIN_Y = 60;
 
     private final JFrame window;
-    private JComboBox<String> comboCalculatorType;
+    private JTabbedPane tabbedPane;
     private JComboBox<String> comboTheme;
     private JTextField inputScreen;
     private JButton btnC;
@@ -52,6 +53,11 @@ public class CalculatorUI {
     private JButton btnPower;
     private JButton btnLog;
 
+    // Panels for each tab
+    private JPanel standardPanel;
+    private JPanel scientificPanel;
+    private MatrixBasePanel matrixBasePanel;
+
     private char selectedOperator = ' ';
     private boolean go = true; // For calculate with Opt != (=)
     private boolean addToDisplay = true; // Connect numbers in display
@@ -66,19 +72,96 @@ public class CalculatorUI {
         window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         window.setLocationRelativeTo(null);
 
+        // Initialize panels for each tab
+        standardPanel = new JPanel();
+        standardPanel.setLayout(null);
+        scientificPanel = new JPanel();
+        scientificPanel.setLayout(null);
+        matrixBasePanel = new MatrixBasePanel();
+
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
 
+        // Initialize components for standard and scientific calculator
         initInputScreen(columns, rows);
         initButtons(columns, rows);
-        initCalculatorTypeSelector();
 
+        // Add components to both panels
+        addComponentsToPanel(standardPanel);
+        addComponentsToPanel(scientificPanel);
+
+        // Hide scientific buttons in standard panel
+        btnRoot.setVisible(false);
+        btnPower.setVisible(false);
+        btnLog.setVisible(false);
+
+        // Initialize tabbed pane
+        initTabbedPane();
         initThemeSelector();
 
-        window.setLayout(null);
-        window.setResizable(false);
+        window.setLayout(new BorderLayout());
+        window.add(tabbedPane, BorderLayout.CENTER);
+        window.setResizable(true);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
+    }
+
+    // Add calculator components to a panel
+    private void addComponentsToPanel(JPanel panel) {
+        panel.add(inputScreen);
+        panel.add(btnC);
+        panel.add(btnBack);
+        panel.add(btnMod);
+        panel.add(btnDiv);
+        panel.add(btnMul);
+        panel.add(btnSub);
+        panel.add(btnAdd);
+        panel.add(btn0);
+        panel.add(btn1);
+        panel.add(btn2);
+        panel.add(btn3);
+        panel.add(btn4);
+        panel.add(btn5);
+        panel.add(btn6);
+        panel.add(btn7);
+        panel.add(btn8);
+        panel.add(btn9);
+        panel.add(btnPoint);
+        panel.add(btnEqual);
+        panel.add(btnRoot);
+        panel.add(btnPower);
+        panel.add(btnLog);
+    }
+
+    // Initialize tabbed pane with three tabs
+    private void initTabbedPane() {
+        tabbedPane = new JTabbedPane();
+        tabbedPane.setFont(new Font(FONT_NAME, Font.PLAIN, 14));
+
+        // Add Standard Calculator tab
+        tabbedPane.addTab("Standard", standardPanel);
+
+        // Add Scientific Calculator tab
+        tabbedPane.addTab("Scientific", scientificPanel);
+
+        // Add Matrix & Base Calculator tab
+        tabbedPane.addTab("Matrix & Base", matrixBasePanel);
+
+        // Add listener to handle tab changes
+        tabbedPane.addChangeListener(e -> {
+            int selectedIndex = tabbedPane.getSelectedIndex();
+            switch (selectedIndex) {
+                case 0: // Standard
+                    window.setSize(500, 600);
+                    break;
+                case 1: // Scientific
+                    window.setSize(600, 600);
+                    break;
+                case 2: // Matrix & Base
+                    window.setSize(1000, 700);
+                    break;
+            }
+        });
     }
 
     public double calculate(double firstNumber, double secondNumber, char operator) {
@@ -124,29 +207,7 @@ public class CalculatorUI {
         window.add(inputScreen);
     }
 
-    private void initCalculatorTypeSelector() {
-        comboCalculatorType = createComboBox(new String[]{"Standard", "Scientific"}, 20, 30, "Calculator type");
-        comboCalculatorType.addItemListener(event -> {
-            if (event.getStateChange() != ItemEvent.SELECTED)
-                return;
-
-            String selectedItem = (String) event.getItem();
-            switch (selectedItem) {
-                case "Standard":
-                    window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
-                    btnRoot.setVisible(false);
-                    btnPower.setVisible(false);
-                    btnLog.setVisible(false);
-                    break;
-                case "Scientific":
-                    window.setSize(WINDOW_WIDTH + 80, WINDOW_HEIGHT);
-                    btnRoot.setVisible(true);
-                    btnPower.setVisible(true);
-                    btnLog.setVisible(true);
-                    break;
-            }
-        });
-    }
+    // Removed initCalculatorTypeSelector since we're using tabs now
 
     private void initButtons(int[] columns, int[] rows) {
         btnC = createButton("C", columns[0], rows[1]);
@@ -531,7 +592,6 @@ public class CalculatorUI {
     private void applyTheme(Theme theme) {
         window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
 
-        comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
         comboTheme.setForeground(hex2Color(theme.getTextColor()));
         inputScreen.setForeground(hex2Color(theme.getTextColor()));
         btn0.setForeground(hex2Color(theme.getTextColor()));
@@ -557,7 +617,6 @@ public class CalculatorUI {
         btnPower.setForeground(hex2Color(theme.getTextColor()));
         btnEqual.setForeground(hex2Color(theme.getBtnEqualTextColor()));
 
-        comboCalculatorType.setBackground(hex2Color(theme.getApplicationBackground()));
         comboTheme.setBackground(hex2Color(theme.getApplicationBackground()));
         inputScreen.setBackground(hex2Color(theme.getApplicationBackground()));
         btn0.setBackground(hex2Color(theme.getNumbersBackground()));
