@@ -63,21 +63,36 @@ public class CalculatorUI {
         themesMap = ThemeLoader.loadThemes();
 
         window = new JFrame(APPLICATION_TITLE);
-        window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        window.setSize(WINDOW_WIDTH + 300, WINDOW_HEIGHT + 200);
         window.setLocationRelativeTo(null);
+        window.setMinimumSize(new java.awt.Dimension(WINDOW_WIDTH + 300, WINDOW_HEIGHT + 200));
+
+        // 创建标签页
+        JTabbedPane tabbedPane = new JTabbedPane();
+
+        // 创建计算器面板
+        JPanel calculatorPanel = new JPanel();
+        calculatorPanel.setLayout(null);
 
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
 
-        initInputScreen(columns, rows);
-        initButtons(columns, rows);
-        initCalculatorTypeSelector();
+        initInputScreen(columns, rows, calculatorPanel);
+        initButtons(columns, rows, calculatorPanel);
+        initCalculatorTypeSelector(calculatorPanel);
+        initThemeSelector(calculatorPanel);
 
-        initThemeSelector();
+        // 创建日期时间面板
+        DateAndTimeUI dateAndTimePanel = new DateAndTimeUI();
 
-        window.setLayout(null);
-        window.setResizable(false);
+        // 添加标签页
+        tabbedPane.addTab("Calculator", calculatorPanel);
+        tabbedPane.addTab("Date & Time", dateAndTimePanel);
+
+        window.add(tabbedPane);
+        window.setResizable(true);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        window.pack();
         window.setVisible(true);
     }
 
@@ -100,7 +115,7 @@ public class CalculatorUI {
         }
     }
 
-    private void initThemeSelector() {
+    private void initThemeSelector(JPanel panel) {
         comboTheme = createComboBox(themesMap.keySet().toArray(new String[0]), 230, 30, "Theme");
         comboTheme.addItemListener(event -> {
             if (event.getStateChange() != ItemEvent.SELECTED)
@@ -113,18 +128,19 @@ public class CalculatorUI {
         if (themesMap.entrySet().iterator().hasNext()) {
             applyTheme(themesMap.entrySet().iterator().next().getValue());
         }
+        panel.add(comboTheme);
     }
 
-    private void initInputScreen(int[] columns, int[] rows) {
+    private void initInputScreen(int[] columns, int[] rows, JPanel panel) {
         inputScreen = new JTextField("0");
         inputScreen.setBounds(columns[0], rows[0], 350, 70);
         inputScreen.setEditable(false);
         inputScreen.setBackground(Color.WHITE);
         inputScreen.setFont(new Font(FONT_NAME, Font.PLAIN, 33));
-        window.add(inputScreen);
+        panel.add(inputScreen);
     }
 
-    private void initCalculatorTypeSelector() {
+    private void initCalculatorTypeSelector(JPanel panel) {
         comboCalculatorType = createComboBox(new String[]{"Standard", "Scientific"}, 20, 30, "Calculator type");
         comboCalculatorType.addItemListener(event -> {
             if (event.getStateChange() != ItemEvent.SELECTED)
@@ -133,28 +149,30 @@ public class CalculatorUI {
             String selectedItem = (String) event.getItem();
             switch (selectedItem) {
                 case "Standard":
-                    window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+                    window.setSize(WINDOW_WIDTH + 100, WINDOW_HEIGHT + 100);
                     btnRoot.setVisible(false);
                     btnPower.setVisible(false);
                     btnLog.setVisible(false);
                     break;
                 case "Scientific":
-                    window.setSize(WINDOW_WIDTH + 80, WINDOW_HEIGHT);
+                    window.setSize(WINDOW_WIDTH + 180, WINDOW_HEIGHT + 100);
                     btnRoot.setVisible(true);
                     btnPower.setVisible(true);
                     btnLog.setVisible(true);
                     break;
             }
         });
+        panel.add(comboCalculatorType);
     }
 
-    private void initButtons(int[] columns, int[] rows) {
+    private void initButtons(int[] columns, int[] rows, JPanel panel) {
         btnC = createButton("C", columns[0], rows[1]);
         btnC.addActionListener(event -> {
             inputScreen.setText("0");
             selectedOperator = ' ';
             typedValue = 0;
         });
+        panel.add(btnC);
 
         btnBack = createButton("<-", columns[1], rows[1]);
         btnBack.addActionListener(event -> {
@@ -169,6 +187,7 @@ public class CalculatorUI {
                 inputScreen.setText(str2.toString());
             }
         });
+        panel.add(btnBack);
 
         btnMod = createButton("%", columns[2], rows[1]);
         btnMod.addActionListener(event -> {
@@ -185,6 +204,7 @@ public class CalculatorUI {
             go = false;
             addToDisplay = false;
         });
+        panel.add(btnMod);
 
         btnDiv = createButton("/", columns[3], rows[1]);
         btnDiv.addActionListener(event -> {
@@ -205,6 +225,7 @@ public class CalculatorUI {
                 selectedOperator = '/';
             }
         });
+        panel.add(btnDiv);
 
         btn7 = createButton("7", columns[0], rows[2]);
         btn7.addActionListener(event -> {
@@ -220,6 +241,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn7);
 
         btn8 = createButton("8", columns[1], rows[2]);
         btn8.addActionListener(event -> {
@@ -235,6 +257,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn8);
 
         btn9 = createButton("9", columns[2], rows[2]);
         btn9.addActionListener(event -> {
@@ -250,6 +273,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn9);
 
         btnMul = createButton("*", columns[3], rows[2]);
         btnMul.addActionListener(event -> {
@@ -270,6 +294,7 @@ public class CalculatorUI {
                 selectedOperator = '*';
             }
         });
+        panel.add(btnMul);
 
         btn4 = createButton("4", columns[0], rows[3]);
         btn4.addActionListener(event -> {
@@ -285,6 +310,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn4);
 
         btn5 = createButton("5", columns[1], rows[3]);
         btn5.addActionListener(event -> {
@@ -300,6 +326,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn5);
 
         btn6 = createButton("6", columns[2], rows[3]);
         btn6.addActionListener(event -> {
@@ -315,6 +342,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn6);
 
         btnSub = createButton("-", columns[3], rows[3]);
         btnSub.addActionListener(event -> {
@@ -336,6 +364,7 @@ public class CalculatorUI {
                 selectedOperator = '-';
             }
         });
+        panel.add(btnSub);
 
         btn1 = createButton("1", columns[0], rows[4]);
         btn1.addActionListener(event -> {
@@ -351,6 +380,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn1);
 
         btn2 = createButton("2", columns[1], rows[4]);
         btn2.addActionListener(event -> {
@@ -366,6 +396,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn2);
 
         btn3 = createButton("3", columns[2], rows[4]);
         btn3.addActionListener(event -> {
@@ -381,6 +412,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn3);
 
         btnAdd = createButton("+", columns[3], rows[4]);
         btnAdd.addActionListener(event -> {
@@ -401,6 +433,7 @@ public class CalculatorUI {
                 selectedOperator = '+';
             }
         });
+        panel.add(btnAdd);
 
         btnPoint = createButton(".", columns[0], rows[5]);
         btnPoint.addActionListener(event -> {
@@ -414,6 +447,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btnPoint);
 
         btn0 = createButton("0", columns[1], rows[5]);
         btn0.addActionListener(event -> {
@@ -429,6 +463,7 @@ public class CalculatorUI {
             }
             go = true;
         });
+        panel.add(btn0);
 
         btnEqual = createButton("=", columns[2], rows[5]);
         btnEqual.addActionListener(event -> {
@@ -447,6 +482,7 @@ public class CalculatorUI {
             }
         });
         btnEqual.setSize(2 * BUTTON_WIDTH + 10, BUTTON_HEIGHT);
+        panel.add(btnEqual);
 
         btnRoot = createButton("√", columns[4], rows[1]);
         btnRoot.addActionListener(event -> {
@@ -465,6 +501,7 @@ public class CalculatorUI {
             }
         });
         btnRoot.setVisible(false);
+        panel.add(btnRoot);
 
         btnPower = createButton("pow", columns[4], rows[2]);
         btnPower.addActionListener(event -> {
@@ -487,6 +524,7 @@ public class CalculatorUI {
         });
         btnPower.setFont(new Font("Comic Sans MS", Font.PLAIN, 24));
         btnPower.setVisible(false);
+        panel.add(btnPower);
 
         btnLog = createButton("ln", columns[4], rows[3]);
         btnLog.addActionListener(event -> {
@@ -505,6 +543,7 @@ public class CalculatorUI {
             }
         });
         btnLog.setVisible(false);
+        panel.add(btnLog);
     }
 
     private JComboBox<String> createComboBox(String[] items, int x, int y, String toolTip) {
@@ -512,7 +551,6 @@ public class CalculatorUI {
         combo.setBounds(x, y, 140, 25);
         combo.setToolTipText(toolTip);
         combo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        window.add(combo);
 
         return combo;
     }
@@ -523,7 +561,6 @@ public class CalculatorUI {
         btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
 
         return btn;
     }
