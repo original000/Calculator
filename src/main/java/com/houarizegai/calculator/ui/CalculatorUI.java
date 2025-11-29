@@ -2,10 +2,13 @@ package com.houarizegai.calculator.ui;
 
 import com.houarizegai.calculator.theme.properties.Theme;
 import com.houarizegai.calculator.theme.ThemeLoader;
+import com.houarizegai.calculator.ui.NoteCalculatorUI;
 
 import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.event.ItemEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.awt.Color;
@@ -51,6 +54,7 @@ public class CalculatorUI {
     private JButton btnRoot;
     private JButton btnPower;
     private JButton btnLog;
+    private JButton btnNewNote;
 
     private char selectedOperator = ' ';
     private boolean go = true; // For calculate with Opt != (=)
@@ -72,12 +76,24 @@ public class CalculatorUI {
         initInputScreen(columns, rows);
         initButtons(columns, rows);
         initCalculatorTypeSelector();
-
+        initNoteButton();
         initThemeSelector();
 
         window.setLayout(null);
         window.setResizable(false);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        
+        // Add window listener to save all note states when closing
+        window.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                // Let all notes save their states
+                for (NoteCalculatorUI note : NoteCalculatorUI.getAllNotes()) {
+                    // States will be automatically saved when each note is disposed
+                }
+            }
+        });
+        
         window.setVisible(true);
     }
 
@@ -146,6 +162,18 @@ public class CalculatorUI {
                     break;
             }
         });
+    }
+
+    private void initNoteButton() {
+        btnNewNote = new JButton("New Note");
+        btnNewNote.setBounds(260, 30, 100, 25);
+        btnNewNote.setFont(new Font(FONT_NAME, Font.PLAIN, 14));
+        btnNewNote.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnNewNote.setFocusable(false);
+        btnNewNote.addActionListener(event -> {
+            new NoteCalculatorUI(this);
+        });
+        window.add(btnNewNote);
     }
 
     private void initButtons(int[] columns, int[] rows) {
@@ -448,7 +476,7 @@ public class CalculatorUI {
         });
         btnEqual.setSize(2 * BUTTON_WIDTH + 10, BUTTON_HEIGHT);
 
-        btnRoot = createButton("√", columns[4], rows[1]);
+        btnRoot = createButton("sqrt", columns[4], rows[1]);
         btnRoot.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -460,7 +488,7 @@ public class CalculatorUI {
                 } else {
                     inputScreen.setText(String.valueOf(typedValue));
                 }
-                selectedOperator = '√';
+                selectedOperator = 's';
                 addToDisplay = false;
             }
         });
@@ -556,6 +584,7 @@ public class CalculatorUI {
         btnLog.setForeground(hex2Color(theme.getTextColor()));
         btnPower.setForeground(hex2Color(theme.getTextColor()));
         btnEqual.setForeground(hex2Color(theme.getBtnEqualTextColor()));
+        btnNewNote.setForeground(hex2Color(theme.getTextColor()));
 
         comboCalculatorType.setBackground(hex2Color(theme.getApplicationBackground()));
         comboTheme.setBackground(hex2Color(theme.getApplicationBackground()));
@@ -582,5 +611,16 @@ public class CalculatorUI {
         btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
         btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
         btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
+        btnNewNote.setBackground(hex2Color(theme.getOperatorBackground()));
+    }
+    
+    /**
+     * Set the text of input screen, used to receive result from note calculator
+     */
+    public void setInputText(String text) {
+        inputScreen.setText(text);
+        // Reset state to allow continuing calculation
+        addToDisplay = false;
+        go = true;
     }
 }
