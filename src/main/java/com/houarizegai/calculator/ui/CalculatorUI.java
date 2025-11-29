@@ -72,13 +72,20 @@ public class CalculatorUI {
         initInputScreen(columns, rows);
         initButtons(columns, rows);
         initCalculatorTypeSelector();
-
         initThemeSelector();
+        initNoteButton();
 
         window.setLayout(null);
         window.setResizable(false);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
+    }
+
+    private void initNoteButton() {
+        JButton btnNewNote = new JButton("New Note");
+        btnNewNote.setBounds(300, 30, 100, 25);
+        btnNewNote.addActionListener(e -> new NoteCalculator());
+        window.add(btnNewNote);
     }
 
     public double calculate(double firstNumber, double secondNumber, char operator) {
