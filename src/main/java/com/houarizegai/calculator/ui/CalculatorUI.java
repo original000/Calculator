@@ -9,6 +9,7 @@ import java.awt.event.ItemEvent;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.awt.Color;
+import java.awt.Component;
 import javax.swing.*;
 
 import static com.houarizegai.calculator.util.ColorUtil.hex2Color;
@@ -63,7 +64,7 @@ public class CalculatorUI {
         themesMap = ThemeLoader.loadThemes();
 
         window = new JFrame(APPLICATION_TITLE);
-        window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+        window.setSize(WINDOW_WIDTH + 100, WINDOW_HEIGHT); // Increase width to accommodate new button
         window.setLocationRelativeTo(null);
 
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
@@ -74,6 +75,7 @@ public class CalculatorUI {
         initCalculatorTypeSelector();
 
         initThemeSelector();
+        initNewNoteButton();
 
         window.setLayout(null);
         window.setResizable(false);
@@ -115,6 +117,15 @@ public class CalculatorUI {
         }
     }
 
+    private void initNewNoteButton() {
+        JButton btnNewNote = new JButton("New Note");
+        btnNewNote.setBounds(380, 30, 100, 25);
+        btnNewNote.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnNewNote.setFocusable(false);
+        btnNewNote.addActionListener(event -> new NoteCalculatorUI());
+        window.add(btnNewNote);
+    }
+
     private void initInputScreen(int[] columns, int[] rows) {
         inputScreen = new JTextField("0");
         inputScreen.setBounds(columns[0], rows[0], 350, 70);
@@ -133,13 +144,13 @@ public class CalculatorUI {
             String selectedItem = (String) event.getItem();
             switch (selectedItem) {
                 case "Standard":
-                    window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+                    window.setSize(WINDOW_WIDTH + 100, WINDOW_HEIGHT);
                     btnRoot.setVisible(false);
                     btnPower.setVisible(false);
                     btnLog.setVisible(false);
                     break;
                 case "Scientific":
-                    window.setSize(WINDOW_WIDTH + 80, WINDOW_HEIGHT);
+                    window.setSize(WINDOW_WIDTH + 180, WINDOW_HEIGHT);
                     btnRoot.setVisible(true);
                     btnPower.setVisible(true);
                     btnLog.setVisible(true);
@@ -582,5 +593,13 @@ public class CalculatorUI {
         btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
         btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
         btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
+        
+        // Apply theme to New Note button if it exists
+        for (Component comp : window.getContentPane().getComponents()) {
+            if (comp instanceof JButton && "New Note".equals(((JButton) comp).getText())) {
+                ((JButton) comp).setForeground(hex2Color(theme.getTextColor()));
+                ((JButton) comp).setBackground(hex2Color(theme.getOperatorBackground()));
+            }
+        }
     }
 }
