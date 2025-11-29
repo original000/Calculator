@@ -9,6 +9,7 @@ import java.awt.event.ItemEvent;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.awt.Color;
+import java.awt.BorderLayout;
 import javax.swing.*;
 
 import static com.houarizegai.calculator.util.ColorUtil.hex2Color;
@@ -18,7 +19,7 @@ public class CalculatorUI {
     private static final String FONT_NAME = "Comic Sans MS";
     private static final String DOUBLE_OR_NUMBER_REGEX = "([-]?\\d+[.]\\d*)|(\\d+)|(-\\d+)";
     private static final String APPLICATION_TITLE = "Calculator";
-    private static final int WINDOW_WIDTH = 410;
+    private static final int WINDOW_WIDTH = 800;
     private static final int WINDOW_HEIGHT = 600;
     private static final int BUTTON_WIDTH = 80;
     private static final int BUTTON_HEIGHT = 70;
@@ -26,6 +27,9 @@ public class CalculatorUI {
     private static final int MARGIN_Y = 60;
 
     private final JFrame window;
+    private JTabbedPane tabbedPane;
+    private JPanel calculatorPanel;
+    private ScriptPanel scriptPanel;
     private JComboBox<String> comboCalculatorType;
     private JComboBox<String> comboTheme;
     private JTextField inputScreen;
@@ -66,16 +70,32 @@ public class CalculatorUI {
         window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         window.setLocationRelativeTo(null);
 
+        // Initialize tabbed pane
+        tabbedPane = new JTabbedPane();
+        tabbedPane.setBounds(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+        
+        // Initialize calculator panel
+        calculatorPanel = new JPanel();
+        calculatorPanel.setLayout(null);
+        
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
 
         initInputScreen(columns, rows);
         initButtons(columns, rows);
         initCalculatorTypeSelector();
-
         initThemeSelector();
-
-        window.setLayout(null);
+        
+        // Add calculator panel to tabbed pane
+        tabbedPane.addTab("Calculator", calculatorPanel);
+        
+        // Initialize script panel
+        scriptPanel = new ScriptPanel();
+        
+        // Add script panel to tabbed pane
+        tabbedPane.addTab("Script", scriptPanel);
+        
+        window.add(tabbedPane);
         window.setResizable(false);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
@@ -121,7 +141,7 @@ public class CalculatorUI {
         inputScreen.setEditable(false);
         inputScreen.setBackground(Color.WHITE);
         inputScreen.setFont(new Font(FONT_NAME, Font.PLAIN, 33));
-        window.add(inputScreen);
+        calculatorPanel.add(inputScreen);
     }
 
     private void initCalculatorTypeSelector() {
@@ -448,7 +468,7 @@ public class CalculatorUI {
         });
         btnEqual.setSize(2 * BUTTON_WIDTH + 10, BUTTON_HEIGHT);
 
-        btnRoot = createButton("√", columns[4], rows[1]);
+        btnRoot = createButton("sqrt", columns[4], rows[1]);
         btnRoot.addActionListener(event -> {
             if (!Pattern.matches(DOUBLE_OR_NUMBER_REGEX, inputScreen.getText()))
                 return;
@@ -460,10 +480,11 @@ public class CalculatorUI {
                 } else {
                     inputScreen.setText(String.valueOf(typedValue));
                 }
-                selectedOperator = '√';
+                selectedOperator = 's';
                 addToDisplay = false;
             }
         });
+        btnRoot.setFont(new Font("Comic Sans MS", Font.PLAIN, 24));
         btnRoot.setVisible(false);
 
         btnPower = createButton("pow", columns[4], rows[2]);
@@ -512,7 +533,7 @@ public class CalculatorUI {
         combo.setBounds(x, y, 140, 25);
         combo.setToolTipText(toolTip);
         combo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        window.add(combo);
+        calculatorPanel.add(combo);
 
         return combo;
     }
@@ -520,16 +541,20 @@ public class CalculatorUI {
     private JButton createButton(String label, int x, int y) {
         JButton btn = new JButton(label);
         btn.setBounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
-        btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
+        btn.setFont(new Font(FONT_NAME, Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
+        calculatorPanel.add(btn);
 
         return btn;
     }
 
     private void applyTheme(Theme theme) {
         window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
+        calculatorPanel.setBackground(hex2Color(theme.getApplicationBackground()));
+        if (scriptPanel != null) {
+            scriptPanel.applyTheme(theme);
+        }
 
         comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
         comboTheme.setForeground(hex2Color(theme.getTextColor()));
