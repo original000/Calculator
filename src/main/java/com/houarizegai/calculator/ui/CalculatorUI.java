@@ -1,7 +1,7 @@
 package com.houarizegai.calculator.ui;
 
-import com.houarizegai.calculator.theme.properties.Theme;
-import com.houarizegai.calculator.theme.ThemeLoader;
+// Theme class removed for simplicity
+import java.util.HashMap;
 
 import java.awt.Cursor;
 import java.awt.Font;
@@ -9,23 +9,28 @@ import java.awt.event.ItemEvent;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.awt.Color;
+import java.awt.BorderLayout;
 import javax.swing.*;
+import com.houarizegai.calculator.ui.datetime.DateTimePanel;
 
-import static com.houarizegai.calculator.util.ColorUtil.hex2Color;
+// Removed hex2Color import
 
 public class CalculatorUI {
 
     private static final String FONT_NAME = "Comic Sans MS";
     private static final String DOUBLE_OR_NUMBER_REGEX = "([-]?\\d+[.]\\d*)|(\\d+)|(-\\d+)";
     private static final String APPLICATION_TITLE = "Calculator";
-    private static final int WINDOW_WIDTH = 410;
-    private static final int WINDOW_HEIGHT = 600;
+    private static final int WINDOW_WIDTH = 800;
+    private static final int WINDOW_HEIGHT = 700;
     private static final int BUTTON_WIDTH = 80;
     private static final int BUTTON_HEIGHT = 70;
     private static final int MARGIN_X = 20;
     private static final int MARGIN_Y = 60;
 
     private final JFrame window;
+    private JTabbedPane tabbedPane;
+    private JPanel calculatorPanel;
+    private DateTimePanel dateTimePanel;
     private JComboBox<String> comboCalculatorType;
     private JComboBox<String> comboTheme;
     private JTextField inputScreen;
@@ -57,14 +62,31 @@ public class CalculatorUI {
     private boolean addToDisplay = true; // Connect numbers in display
     private double typedValue = 0;
 
-    private final Map<String, Theme> themesMap;
+    private final Map<String, Object> themesMap;
 
     public CalculatorUI() {
-        themesMap = ThemeLoader.loadThemes();
+        themesMap = new HashMap<>();
 
         window = new JFrame(APPLICATION_TITLE);
         window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         window.setLocationRelativeTo(null);
+        
+        // 创建标签面板
+        tabbedPane = new JTabbedPane();
+        
+        // 创建计算器面板
+        calculatorPanel = new JPanel(null);
+        
+        // 创建日期时间面板
+        dateTimePanel = new DateTimePanel();
+        
+        // 添加标签
+        tabbedPane.addTab("Calculator", calculatorPanel);
+        tabbedPane.addTab("Date & Time", dateTimePanel);
+        
+        // 设置主窗口布局
+        window.setLayout(new BorderLayout());
+        window.add(tabbedPane, BorderLayout.CENTER);
 
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
@@ -72,11 +94,9 @@ public class CalculatorUI {
         initInputScreen(columns, rows);
         initButtons(columns, rows);
         initCalculatorTypeSelector();
-
         initThemeSelector();
 
-        window.setLayout(null);
-        window.setResizable(false);
+        window.setResizable(true);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
     }
@@ -121,7 +141,7 @@ public class CalculatorUI {
         inputScreen.setEditable(false);
         inputScreen.setBackground(Color.WHITE);
         inputScreen.setFont(new Font(FONT_NAME, Font.PLAIN, 33));
-        window.add(inputScreen);
+        calculatorPanel.add(inputScreen);
     }
 
     private void initCalculatorTypeSelector() {
@@ -512,7 +532,7 @@ public class CalculatorUI {
         combo.setBounds(x, y, 140, 25);
         combo.setToolTipText(toolTip);
         combo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        window.add(combo);
+        calculatorPanel.add(combo);
 
         return combo;
     }
@@ -523,64 +543,73 @@ public class CalculatorUI {
         btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
+        calculatorPanel.add(btn);
 
         return btn;
     }
 
-    private void applyTheme(Theme theme) {
-        window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
+    private void applyTheme(Object theme) {
+        // Simple theme with default colors
+        window.getContentPane().setBackground(Color.WHITE);
+        calculatorPanel.setBackground(Color.WHITE);
+        tabbedPane.setBackground(Color.WHITE);
+        tabbedPane.setForeground(Color.BLACK);
 
-        comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
-        comboTheme.setForeground(hex2Color(theme.getTextColor()));
-        inputScreen.setForeground(hex2Color(theme.getTextColor()));
-        btn0.setForeground(hex2Color(theme.getTextColor()));
-        btn1.setForeground(hex2Color(theme.getTextColor()));
-        btn2.setForeground(hex2Color(theme.getTextColor()));
-        btn3.setForeground(hex2Color(theme.getTextColor()));
-        btn4.setForeground(hex2Color(theme.getTextColor()));
-        btn5.setForeground(hex2Color(theme.getTextColor()));
-        btn6.setForeground(hex2Color(theme.getTextColor()));
-        btn7.setForeground(hex2Color(theme.getTextColor()));
-        btn8.setForeground(hex2Color(theme.getTextColor()));
-        btn9.setForeground(hex2Color(theme.getTextColor()));
-        btnPoint.setForeground(hex2Color(theme.getTextColor()));
-        btnC.setForeground(hex2Color(theme.getTextColor()));
-        btnBack.setForeground(hex2Color(theme.getTextColor()));
-        btnMod.setForeground(hex2Color(theme.getTextColor()));
-        btnDiv.setForeground(hex2Color(theme.getTextColor()));
-        btnMul.setForeground(hex2Color(theme.getTextColor()));
-        btnSub.setForeground(hex2Color(theme.getTextColor()));
-        btnAdd.setForeground(hex2Color(theme.getTextColor()));
-        btnRoot.setForeground(hex2Color(theme.getTextColor()));
-        btnLog.setForeground(hex2Color(theme.getTextColor()));
-        btnPower.setForeground(hex2Color(theme.getTextColor()));
-        btnEqual.setForeground(hex2Color(theme.getBtnEqualTextColor()));
+        comboCalculatorType.setForeground(Color.BLACK);
+        comboTheme.setForeground(Color.BLACK);
+        inputScreen.setForeground(Color.BLACK);
+        btn0.setForeground(Color.BLACK);
+        btn1.setForeground(Color.BLACK);
+        btn2.setForeground(Color.BLACK);
+        btn3.setForeground(Color.BLACK);
+        btn4.setForeground(Color.BLACK);
+        btn5.setForeground(Color.BLACK);
+        btn6.setForeground(Color.BLACK);
+        btn7.setForeground(Color.BLACK);
+        btn8.setForeground(Color.BLACK);
+        btn9.setForeground(Color.BLACK);
+        btnPoint.setForeground(Color.BLACK);
+        btnC.setForeground(Color.BLACK);
+        btnBack.setForeground(Color.BLACK);
+        btnMod.setForeground(Color.BLACK);
+        btnDiv.setForeground(Color.BLACK);
+        btnMul.setForeground(Color.BLACK);
+        btnSub.setForeground(Color.BLACK);
+        btnAdd.setForeground(Color.BLACK);
+        btnRoot.setForeground(Color.BLACK);
+        btnLog.setForeground(Color.BLACK);
+        btnPower.setForeground(Color.BLACK);
+        btnEqual.setForeground(Color.WHITE);
 
-        comboCalculatorType.setBackground(hex2Color(theme.getApplicationBackground()));
-        comboTheme.setBackground(hex2Color(theme.getApplicationBackground()));
-        inputScreen.setBackground(hex2Color(theme.getApplicationBackground()));
-        btn0.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn1.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn2.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn3.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn4.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn5.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn6.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn7.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn8.setBackground(hex2Color(theme.getNumbersBackground()));
-        btn9.setBackground(hex2Color(theme.getNumbersBackground()));
-        btnPoint.setBackground(hex2Color(theme.getNumbersBackground()));
-        btnC.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnBack.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnMod.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnDiv.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnMul.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnSub.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnAdd.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnRoot.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
-        btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
+        comboCalculatorType.setBackground(Color.WHITE);
+        comboTheme.setBackground(Color.WHITE);
+        inputScreen.setBackground(Color.WHITE);
+        btn0.setBackground(Color.LIGHT_GRAY);
+        btn1.setBackground(Color.LIGHT_GRAY);
+        btn2.setBackground(Color.LIGHT_GRAY);
+        btn3.setBackground(Color.LIGHT_GRAY);
+        btn4.setBackground(Color.LIGHT_GRAY);
+        btn5.setBackground(Color.LIGHT_GRAY);
+        btn6.setBackground(Color.LIGHT_GRAY);
+        btn7.setBackground(Color.LIGHT_GRAY);
+        btn8.setBackground(Color.LIGHT_GRAY);
+        btn9.setBackground(Color.LIGHT_GRAY);
+        btnPoint.setBackground(Color.LIGHT_GRAY);
+        btnC.setBackground(Color.CYAN);
+        btnBack.setBackground(Color.CYAN);
+        btnMod.setBackground(Color.CYAN);
+        btnDiv.setBackground(Color.CYAN);
+        btnMul.setBackground(Color.CYAN);
+        btnSub.setBackground(Color.CYAN);
+        btnAdd.setBackground(Color.CYAN);
+        btnRoot.setBackground(Color.CYAN);
+        btnLog.setBackground(Color.CYAN);
+        btnPower.setBackground(Color.CYAN);
+        btnEqual.setBackground(Color.BLUE);
+        
+        // 应用主题到日期时间面板
+        if (dateTimePanel != null) {
+            dateTimePanel.applyTheme(theme);
+        }
     }
 }
