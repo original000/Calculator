@@ -6,9 +6,12 @@ import com.houarizegai.calculator.theme.ThemeLoader;
 import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.event.ItemEvent;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.awt.Color;
+import java.awt.BorderLayout;
 import javax.swing.*;
 
 import static com.houarizegai.calculator.util.ColorUtil.hex2Color;
@@ -26,6 +29,9 @@ public class CalculatorUI {
     private static final int MARGIN_Y = 60;
 
     private final JFrame window;
+    private JSplitPane splitPane;
+    private UnitConverterDrawer unitConverterDrawer;
+    private JButton btnUnits;
     private JComboBox<String> comboCalculatorType;
     private JComboBox<String> comboTheme;
     private JTextField inputScreen;
@@ -66,19 +72,56 @@ public class CalculatorUI {
         window.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
         window.setLocationRelativeTo(null);
 
+        // Initialize split pane for unit converter drawer
+        initSplitPane();
+        
         int[] columns = {MARGIN_X, MARGIN_X + 90, MARGIN_X + 90 * 2, MARGIN_X + 90 * 3, MARGIN_X + 90 * 4};
         int[] rows = {MARGIN_Y, MARGIN_Y + 100, MARGIN_Y + 100 + 80, MARGIN_Y + 100 + 80 * 2, MARGIN_Y + 100 + 80 * 3, MARGIN_Y + 100 + 80 * 4};
 
         initInputScreen(columns, rows);
         initButtons(columns, rows);
         initCalculatorTypeSelector();
+        initUnitsButton();
 
         initThemeSelector();
 
-        window.setLayout(null);
         window.setResizable(false);
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         window.setVisible(true);
+    }
+    
+    private void initSplitPane() {
+        // Create main content panel
+        JPanel mainPanel = new JPanel();
+        mainPanel.setLayout(null);
+        
+        // Create unit converter drawer
+        Theme initialTheme = themesMap.entrySet().iterator().hasNext() ? themesMap.entrySet().iterator().next().getValue() : null;
+        unitConverterDrawer = new UnitConverterDrawer(splitPane, initialTheme);
+        
+        // Create split pane
+        splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, unitConverterDrawer, mainPanel);
+        splitPane.setDividerLocation(0); // Start with drawer collapsed
+        splitPane.setDividerSize(5);
+        splitPane.setEnabled(false); // Disable manual dragging
+        
+        window.getContentPane().add(splitPane, BorderLayout.CENTER);
+    }
+    
+    private void initUnitsButton() {
+        btnUnits = new JButton("Units");
+        btnUnits.setBounds(150, 30, 70, 25);
+        btnUnits.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                unitConverterDrawer.toggleDrawer();
+            }
+        });
+        btnUnits.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnUnits.setFocusable(false);
+        
+        // Add to main panel (which is the right component of split pane)
+        ((JPanel) splitPane.getRightComponent()).add(btnUnits);
     }
 
     public double calculate(double firstNumber, double secondNumber, char operator) {
@@ -121,7 +164,7 @@ public class CalculatorUI {
         inputScreen.setEditable(false);
         inputScreen.setBackground(Color.WHITE);
         inputScreen.setFont(new Font(FONT_NAME, Font.PLAIN, 33));
-        window.add(inputScreen);
+        ((JPanel) splitPane.getRightComponent()).add(inputScreen);
     }
 
     private void initCalculatorTypeSelector() {
@@ -512,7 +555,9 @@ public class CalculatorUI {
         combo.setBounds(x, y, 140, 25);
         combo.setToolTipText(toolTip);
         combo.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        window.add(combo);
+        
+        // Add to main panel (which is the right component of split pane)
+        ((JPanel) splitPane.getRightComponent()).add(combo);
 
         return combo;
     }
@@ -523,13 +568,16 @@ public class CalculatorUI {
         btn.setFont(new Font("Comic Sans MS", Font.PLAIN, 28));
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setFocusable(false);
-        window.add(btn);
+        
+        // Add to main panel (which is the right component of split pane)
+        ((JPanel) splitPane.getRightComponent()).add(btn);
 
         return btn;
     }
 
     private void applyTheme(Theme theme) {
         window.getContentPane().setBackground(hex2Color(theme.getApplicationBackground()));
+        ((JPanel) splitPane.getRightComponent()).setBackground(hex2Color(theme.getApplicationBackground()));
 
         comboCalculatorType.setForeground(hex2Color(theme.getTextColor()));
         comboTheme.setForeground(hex2Color(theme.getTextColor()));
@@ -556,6 +604,7 @@ public class CalculatorUI {
         btnLog.setForeground(hex2Color(theme.getTextColor()));
         btnPower.setForeground(hex2Color(theme.getTextColor()));
         btnEqual.setForeground(hex2Color(theme.getBtnEqualTextColor()));
+        btnUnits.setForeground(hex2Color(theme.getTextColor()));
 
         comboCalculatorType.setBackground(hex2Color(theme.getApplicationBackground()));
         comboTheme.setBackground(hex2Color(theme.getApplicationBackground()));
@@ -582,5 +631,9 @@ public class CalculatorUI {
         btnLog.setBackground(hex2Color(theme.getOperatorBackground()));
         btnPower.setBackground(hex2Color(theme.getOperatorBackground()));
         btnEqual.setBackground(hex2Color(theme.getBtnEqualBackground()));
+        btnUnits.setBackground(hex2Color(theme.getNumbersBackground()));
+        
+        // Apply theme to unit converter drawer
+        unitConverterDrawer.applyTheme(theme);
     }
 }
